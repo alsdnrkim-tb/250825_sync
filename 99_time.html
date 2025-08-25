@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>시계, 스톱워치, 타이머</title>
+    <style>
+      /* @font-face {
+        font-family: "PF-Stardust-3-0-S";
+        src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardustS.woff2")
+          format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      } */
+
+      @font-face {
+        font-family: "PF-Stardust-3-0-S";
+        src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardustSBold.woff2")
+          format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      /* @font-face {
+        font-family: "PF-Stardust-3-0-S";
+        src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/PFStardustSExtraBold.woff2")
+          format("woff2");
+        font-weight: 800;
+        font-display: swap;
+      } */
+      body {
+        font-family: "PF-Stardust-3-0-S";
+        text-align: center;
+        margin: 40px;
+      }
+      .box {
+        margin: 20px auto;
+        padding: 20px;
+        border: 2px solid #159bc4;
+        border-radius: 10px;
+        width: 300px;
+      }
+      h2 {
+        margin-bottom: 10px;
+      }
+      .time-display {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+      button {
+        margin: 5px;
+        padding: 5px 10px;
+        font-size: 1rem;
+      }
+      input {
+        padding: 5px;
+        width: 80px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 현재 시계 -->
+    <div class="box">
+      <h2>현재 시각</h2>
+      <div id="clock" class="time-display">--:--:--</div>
+    </div>
+
+    <!-- 스톱워치 -->
+    <div class="box">
+      <h2>스톱워치</h2>
+      <div id="stopwatch" class="time-display">00:00:00</div>
+      <button id="sw-start">시작</button>
+      <button id="sw-stop">정지</button>
+      <button id="sw-reset">리셋</button>
+    </div>
+
+    <!-- 타이머 -->
+    <div class="box">
+      <h2>타이머</h2>
+      <div>
+        <input id="timer-min" type="number" placeholder="분" min="0" /> :
+        <input id="timer-sec" type="number" placeholder="초" min="0" max="59" />
+      </div>
+      <div id="timer" class="time-display">00:00</div>
+      <button id="tm-start">시작</button>
+      <button id="tm-stop">정지</button>
+      <button id="tm-reset">리셋</button>
+    </div>
+
+    <script>
+      /* ===================
+       현재 시계
+    =================== */
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+      }
+      setInterval(updateClock, 500);
+      updateClock();
+
+      /* ===================
+       스톱워치
+    =================== */
+      let swInterval,
+        swTime = 0; // ms 단위
+      function updateStopwatch() {
+        swTime += 100;
+        const totalSec = Math.floor(swTime / 1000);
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        document.getElementById("stopwatch").textContent = `${h}:${m}:${s}`;
+      }
+      document.getElementById("sw-start").addEventListener("click", () => {
+        if (!swInterval) swInterval = setInterval(updateStopwatch, 100);
+      });
+      document.getElementById("sw-stop").addEventListener("click", () => {
+        clearInterval(swInterval);
+        swInterval = null;
+      });
+      document.getElementById("sw-reset").addEventListener("click", () => {
+        clearInterval(swInterval);
+        swInterval = null;
+        swTime = 0;
+        document.getElementById("stopwatch").textContent = "00:00:00";
+      });
+
+      /* ===================
+       타이머
+    =================== */
+      let tmInterval,
+        tmRemain = 0;
+      function updateTimerDisplay() {
+        const m = String(Math.floor(tmRemain / 60)).padStart(2, "0");
+        const s = String(tmRemain % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${m}:${s}`;
+      }
+      function tickTimer() {
+        if (tmRemain > 0) {
+          tmRemain--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(tmInterval);
+          tmInterval = null;
+          alert("타이머 종료!");
+        }
+      }
+      document.getElementById("tm-start").addEventListener("click", () => {
+        if (tmInterval) return;
+        const min = parseInt(document.getElementById("timer-min").value) || 0;
+        const sec = parseInt(document.getElementById("timer-sec").value) || 0;
+        tmRemain = min * 60 + sec;
+        if (tmRemain > 0) {
+          updateTimerDisplay();
+          tmInterval = setInterval(tickTimer, 1000);
+        }
+      });
+      document.getElementById("tm-stop").addEventListener("click", () => {
+        clearInterval(tmInterval);
+        tmInterval = null;
+      });
+      document.getElementById("tm-reset").addEventListener("click", () => {
+        clearInterval(tmInterval);
+        tmInterval = null;
+        tmRemain = 0;
+        document.getElementById("timer").textContent = "00:00";
+        document.getElementById("timer-min").value = "";
+        document.getElementById("timer-sec").value = "";
+      });
+    </script>
+  </body>
+</html>
